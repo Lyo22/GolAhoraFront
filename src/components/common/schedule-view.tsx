@@ -24,7 +24,6 @@ import { useReservas, useCreateReserva } from "@/features/reservas/hooks/useRese
 import { toast } from "sonner"
 import { useCanchas } from "@/features/canchas/hooks/useCanchasQueries"
 import { Estado, type Reserva } from "@/types"
-import { Label } from "../ui/label"
 import { durations } from "@/lib/fields-data"
 
 const HOURS = [
@@ -304,7 +303,7 @@ function SlotRow({
     [Estado.Cancelada]: "border-l-destructive",
     [Estado.Finalizada]: "border-l-muted-foreground",
   }
-
+  console.log("Cancha name:", canchaName, "for reserva:", r)
   return (
     <button
       onClick={onClick}
@@ -315,11 +314,11 @@ function SlotRow({
     >
       <div className="w-20 shrink-0">
         <p className="text-lg font-bold text-foreground">{r.horaInicio.slice(0, 5)}</p>
-        <p className="text-xs text-muted-foreground">a {r.horaFin}</p>
+        <p className="text-xs text-muted-foreground">a {r.horaFin.slice(0, 5)}</p>
       </div>
       <div className="mr-4 h-10 w-px shrink-0 bg-border" />
       <div className="flex-1">
-        <p className="font-bold text-foreground">{canchaName ?? `Cancha ${r.canchaId.slice(0, 4)}`}</p>
+        {/* <p className="font-bold text-foreground">{canchaName ?? `Cancha ${r.canchaId.slice(0, 4)}`}</p> */}
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <span className={cn("rounded px-2 py-0.5 text-[11px] font-bold tracking-wide", st.badge)}>
             {st.label}
@@ -392,25 +391,28 @@ function ReservationSheet({
   onClose: () => void
 }) {
   const [client, setClient] = useState("")
-  const [type, setType] = useState("Fútbol 5")
-  const [amount, setAmount] = useState(12000)
+  const [selectedCanchaId, setSelectedCanchaId] = useState("")
   const [payNow, setPayNow] = useState(false)
   const [duration, setDuration] = useState<number>(durations[0].value)
   const { mutate: crearReserva } = useCreateReserva()
   const { data: canchas, isLoading: isLoadingCanchas } = useCanchas()
 
+  const selectedCancha = canchas?.find((c) => c.id === selectedCanchaId) ?? canchas?.[0]
+  const precioBaseHora = selectedCancha?.tipoCancha.precioBaseHora ?? 0
+  const baseTotal = Math.round(precioBaseHora * duration)
+  const durationLabel = durations.find((d) => d.value === duration)?.label ?? ""
+
   const reset = () => {
     setClient("")
-    setType("Fútbol 5")
-    setAmount(12000)
+    setSelectedCanchaId("")
     setPayNow(false)
+    setDuration(durations[0].value)
   }
 
   const handleConfirm = () => {
     if (!client.trim()) return
 
-    const targetCancha = canchas?.find((c) => c.tipoCancha.nombre === type)
-    const targetCanchaId = targetCancha?.id || canchas?.[0]?.id
+    const targetCanchaId = selectedCancha?.id
 
     if (!targetCanchaId) {
       toast.error("No hay canchas configuradas o disponibles para este tipo.")
@@ -418,8 +420,10 @@ function ReservationSheet({
     }
 
     const [h, m] = time.split(":").map(Number)
-    const finHour = String(h + 1).padStart(2, "0")
-    const horaFin = `${finHour}:${String(m).padStart(2, "0")}`
+    const startDate = new Date()
+    startDate.setHours(h, m, 0, 0)
+    const endDate = new Date(startDate.getTime() + duration * 60 * 60 * 1000)
+    const horaFin = endDate.toTimeString().slice(0, 5)
 
     const todayStr = new Date().toISOString().split("T")[0]
 
@@ -428,7 +432,7 @@ function ReservationSheet({
       fecha: todayStr,
       horaInicio: time,
       horaFin: horaFin,
-      precioTotal: amount,
+      precioTotal: baseTotal,
       estado: payNow ? Estado.Confirmada : Estado.Pendiente,
       notas: `Cliente: ${client}`,
     }, {
@@ -462,48 +466,23 @@ function ReservationSheet({
         </Field>
 
 
-     <div className="flex flex-col gap-2">
-          <Label htmlFor="tipo">Tipo de cancha</Label>
-          <select
-            id="tipo"
-             onChange={(e) => {
-              if (e.target.value) {
-                const selectedTipo = canchas?.find((tipo) => tipo.id === e.target.value) ?? null;
-                setType(e.target.value ?? null);
-                setAmount(Number(selectedTipo?.tipoCancha.precioBaseHora) || 0); // Actualiza el importe según el tipo de cancha seleccionado
-              }
-   
-            }}
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          // {...tipoRegister}
-          //   onChange={(e) => {
-          //     console.log("Selected tipoCancha ID:", e.target.value);
-          //     tipoRegister.onChange(e); // Actualiza React Hook Form
-          //     setSelectTipoCancha(e.target.value ? tipoCancha?.find((tipo) => tipo.id === e.target.value) ?? null : null); 
-          //   }}
+        <Field label="Cancha">
+          <SelectInput
+            id="cancha"
+            value={selectedCancha?.id ?? ""}
+            onChange={(e) => setSelectedCanchaId(e.target.value)}
           >
-            {
-          isLoadingCanchas ? (
-              <option>Cargando tipos...</option>
+            {isLoadingCanchas ? (
+              <option value="">Cargando canchas...</option>
             ) : (
-              canchas?.map((tipo) => (
-                <option key={tipo.id} value={tipo.id}  >
-                  Cancha {tipo.numero}
+              canchas?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Cancha {c.numero} · {c.tipoCancha.nombre} · ${c.tipoCancha.precioBaseHora}/h
                 </option>
               ))
-            )
-            }
-          </select>
-
-          </div>
-
-        {/* <Field label="Tipo de cancha">
-          <SelectInput value={type} onChange={(e) => setType(e.target.value)}>
-            <option>Fútbol 5</option>
-            <option>Fútbol 7</option>
-            <option>Fútbol 11</option>
+            )}
           </SelectInput>
-        </Field> */}
+        </Field>
 
        <section>
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -517,10 +496,7 @@ function ReservationSheet({
                   <button
                     key={d.value}
                     type="button"
-                    onClick={() => {
-                      setDuration(d.value)
-                      setAmount((prev) => (prev / duration) * d.value)
-                    }}
+                    onClick={() => setDuration(d.value)}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-all",
                       duration === d.value
@@ -537,8 +513,11 @@ function ReservationSheet({
 
 
         <Field label="Importe">
-          <TextInput type="number" value={amount} disabled  />
+          <TextInput type="number" value={baseTotal} disabled />
         </Field>
+        <p className="-mt-3 text-xs text-muted-foreground">
+          ${precioBaseHora.toLocaleString("es-AR")} por hora × {durationLabel}
+        </p>
         <label className="flex items-center gap-3 rounded-lg border border-border bg-secondary/40 p-4">
           <input
             type="checkbox"
