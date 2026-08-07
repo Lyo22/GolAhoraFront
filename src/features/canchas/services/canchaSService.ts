@@ -1,5 +1,5 @@
 import { api, handleApiError } from "@/services/api";
-import type { ApiResponse, Cancha, PaginatedResponse } from "@/types";
+import type { ApiResponse, Cancha, PaginatedResponse, TipoCancha } from "@/types";
 import { AxiosResponse } from "axios";
 
 export const canchasService = {
@@ -7,6 +7,14 @@ export const canchasService = {
     try {
       const response = await api.get<Cancha[]>("/cancha");
 
+      return response.data;
+    } catch (error) {
+      throw new Error(handleApiError(error));
+    }
+  },
+    getAllTipoCancha: async (): Promise<TipoCancha[]> => {
+    try {
+      const response = await api.get<TipoCancha[]>("/tipoCancha");
       return response.data;
     } catch (error) {
       throw new Error(handleApiError(error));
@@ -24,6 +32,7 @@ export const canchasService = {
 
   create: async (data: Partial<Cancha>): Promise<Cancha> => {
     try {
+      console.log("data", data);
       const response = await api.post<Cancha>("/cancha", data);
       return response.data.data!;
     } catch (error) {

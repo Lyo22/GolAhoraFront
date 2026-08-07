@@ -33,11 +33,12 @@ export const reservasService = {
     }
   },
 
-  getUserReservas: async (userId: string, page = 1, limit = 10): Promise<PaginatedResponse<Reserva>> => {
+  getUserReservas: async (userId: string): Promise<PaginatedResponse<Reserva>> => {
     try {
       const response = await api.get<ApiResponse<PaginatedResponse<Reserva>>>(
-        `/usuarios/${userId}/reservas?page=${page}&limit=${limit}`
+        `/Reserva/usuario/${userId}/reservas`
       );
+  
       return response.data.data!;
     } catch (error) {
       throw new Error(handleApiError(error));

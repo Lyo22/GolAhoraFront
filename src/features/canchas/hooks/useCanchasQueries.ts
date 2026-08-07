@@ -24,6 +24,18 @@ export function useCanchas() {
   });
 }
 
+
+export function useTipoCanchas() {
+  return useQuery({
+    queryKey: ["tipoCanchas"],
+    queryFn: () => canchasService.getAllTipoCancha(),
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+
+
 export function useCancha(id: string) {
   return useQuery({
     queryKey: canchasKeys.byId(id),

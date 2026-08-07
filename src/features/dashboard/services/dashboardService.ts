@@ -1,5 +1,5 @@
 import { api, handleApiError } from "@/services/api";
-import type { DashboardMetrics } from "@/types";
+import type { DashboardMetrics, ApiResponse } from "@/types";
 
 export interface DashboardData {
   metrics: DashboardMetrics;

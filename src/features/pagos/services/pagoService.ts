@@ -1,5 +1,5 @@
 import { api, handleApiError } from "@/services/api";
-import type { Pago, PaginatedResponse } from "@/types";
+import type { Pago, PaginatedResponse, ApiResponse } from "@/types";
 
 export const pagosService = {
   getAll: async (page = 1, limit = 10): Promise<PaginatedResponse<Pago>> => {

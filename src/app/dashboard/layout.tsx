@@ -2,7 +2,7 @@
 
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
-import {  useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 
 export default function AdminLayout({
@@ -11,7 +11,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
 
-    const router = useRouter();
+  const router = useRouter();
   const {
     data: user,
     isLoading,
@@ -26,9 +26,9 @@ export default function AdminLayout({
   //   }
   // }, [isLoading, isError, user, router]);
 
-  if (isLoading) {
-    return <div>Cargando...</div>;
-  }
+  // if (isLoading) {
+  //   return <div>Cargando...</div>;
+  // }
 
   // if (isError || user?.data?.data?.rol !== "ADMIN") {
   //   return null;

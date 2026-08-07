@@ -91,6 +91,10 @@ export const standings: Team[] = [
   { id: "4", name: "Real Quilmes", played: 4, won: 1, drawn: 2, lost: 1, goalsFor: 8, goalsAgainst: 8, points: 5 },
   { id: "5", name: "Atlético Norte", played: 4, won: 1, drawn: 1, lost: 2, goalsFor: 6, goalsAgainst: 9, points: 4 },
   { id: "6", name: "San Lorenzo B", played: 4, won: 0, drawn: 1, lost: 3, goalsFor: 4, goalsAgainst: 15, points: 1 },
+   { id: "7", name: "Atlético Norte", played: 4, won: 1, drawn: 1, lost: 2, goalsFor: 6, goalsAgainst: 9, points: 4 },
+  { id: "8", name: "San Ldasdsaorenzo B", played: 4, won: 0, drawn: 1, lost: 3, goalsFor: 4, goalsAgainst: 15, points: 1 },
+   { id: "9", name: "Atlédasdtico Norte", played: 4, won: 1, drawn: 1, lost: 2, goalsFor: 6, goalsAgainst: 9, points: 4 },
+  { id: "10", name: "San dasdsadasd B", played: 4, won: 0, drawn: 1, lost: 3, goalsFor: 4, goalsAgainst: 15, points: 1 },
 ]
 
 export type Fixture = {
@@ -119,13 +123,58 @@ export type Tournament = {
   rounds: number
   currentRound: number
   status: "Activo" | "Inscripción" | "Finalizado"
+  reglas?: string
 }
 
 export const tournaments: Tournament[] = [
   { id: "to1", name: "Torneo Apertura", category: "Fútbol 7 · Masculino", teams: 6, rounds: 10, currentRound: 4, status: "Activo" },
   { id: "to2", name: "Liga Femenina", category: "Fútbol 5 · Femenino", teams: 8, rounds: 14, currentRound: 2, status: "Activo" },
   { id: "to3", name: "Copa Verano", category: "Fútbol 5 · Mixto", teams: 12, rounds: 4, currentRound: 0, status: "Inscripción" },
+  { id: "to4", name: "Liga Fin de Semana", category: "Fútbol 7 · Mixto", teams: 10, rounds: 18, currentRound: 6, status: "Activo", reglas: "Partidos los sábados y domingos. Sistema de puntos: victoria 3 pts, empate 1 pt, derrota 0 pts." },
+  { id: "to5", name: "Ligilla Juvenil", category: "Fútbol 5 · Sub-18", teams: 8, rounds: 14, currentRound: 0, status: "Inscripción", reglas: "Categorías 2008-2010. Partidos de 40 minutos divididos en dos tiempos de 20." },
 ]
+
+export const ligaStandings: Record<string, Team[]> = {
+  to2: [
+    { id: "l1", name: "Las Leonas", played: 2, won: 2, drawn: 0, lost: 0, goalsFor: 9, goalsAgainst: 3, points: 6 },
+    { id: "l2", name: "Fénix FC", played: 2, won: 1, drawn: 1, lost: 0, goalsFor: 5, goalsAgainst: 4, points: 4 },
+    { id: "l3", name: "América del Sur", played: 2, won: 1, drawn: 0, lost: 1, goalsFor: 6, goalsAgainst: 5, points: 3 },
+    { id: "l4", name: "Real Unidas", played: 2, won: 1, drawn: 0, lost: 1, goalsFor: 4, goalsAgainst: 4, points: 3 },
+    { id: "l5", name: "Atlético Femenino", played: 2, won: 0, drawn: 2, lost: 0, goalsFor: 3, goalsAgainst: 3, points: 2 },
+    { id: "l6", name: "Deportivo Estrela", played: 2, won: 0, drawn: 1, lost: 1, goalsFor: 2, goalsAgainst: 4, points: 1 },
+    { id: "l7", name: "Sportivo Sur", played: 2, won: 0, drawn: 0, lost: 2, goalsFor: 1, goalsAgainst: 6, points: 0 },
+  ],
+  to4: [
+    { id: "lf1", name: "Los Pibes", played: 6, won: 4, drawn: 1, lost: 1, goalsFor: 18, goalsAgainst: 10, points: 13 },
+    { id: "lf2", name: "El Cruce FC", played: 6, won: 4, drawn: 0, lost: 2, goalsFor: 15, goalsAgainst: 11, points: 12 },
+    { id: "lf3", name: "Deportivo Varela", played: 6, won: 3, drawn: 2, lost: 1, goalsFor: 14, goalsAgainst: 9, points: 11 },
+    { id: "lf4", name: "Real Quilmes", played: 6, won: 3, drawn: 1, lost: 2, goalsFor: 12, goalsAgainst: 10, points: 10 },
+    { id: "lf5", name: "Atlético Norte", played: 6, won: 2, drawn: 2, lost: 2, goalsFor: 11, goalsAgainst: 12, points: 8 },
+    { id: "lf6", name: "Los Amigos FC", played: 6, won: 2, drawn: 0, lost: 4, goalsFor: 9, goalsAgainst: 15, points: 6 },
+    { id: "lf7", name: "San Lorenzo B", played: 6, won: 1, drawn: 1, lost: 4, goalsFor: 7, goalsAgainst: 14, points: 4 },
+    { id: "lf8", name: "Dep. Rincón", played: 6, won: 1, drawn: 0, lost: 5, goalsFor: 6, goalsAgainst: 18, points: 3 },
+  ],
+}
+
+export const ligaFixtures: Record<string, Fixture[]> = {
+  to2: [
+    { id: "lf1", date: "Sáb 13 Jun", time: "15:00", home: "Las Leonas", away: "Deportivo Estrela", status: "Jugado", score: "4 - 1" },
+    { id: "lf2", date: "Sáb 13 Jun", time: "16:30", home: "Fénix FC", away: "América del Sur", status: "Jugado", score: "3 - 2" },
+    { id: "lf3", date: "Sáb 20 Jun", time: "15:00", home: "Real Unidas", away: "Atlético Femenino", status: "En vivo" },
+    { id: "lf4", date: "Sáb 20 Jun", time: "16:30", home: "Las Leonas", away: "Sportivo Sur", status: "Programado" },
+    { id: "lf5", date: "Sáb 27 Jun", time: "15:00", home: "Fénix FC", away: "Real Unidas", status: "Programado" },
+  ],
+  to4: [
+    { id: "lfs1", date: "Sáb 13 Jun", time: "09:00", home: "Los Pibes", away: "Dep. Rincón", status: "Jugado", score: "4 - 1" },
+    { id: "lfs2", date: "Sáb 13 Jun", time: "10:30", home: "El Cruce FC", away: "San Lorenzo B", status: "Jugado", score: "3 - 0" },
+    { id: "lfs3", date: "Dom 14 Jun", time: "09:00", home: "Deportivo Varela", away: "Atlético Norte", status: "Jugado", score: "2 - 2" },
+    { id: "lfs4", date: "Dom 14 Jun", time: "10:30", home: "Real Quilmes", away: "Los Amigos FC", status: "Jugado", score: "3 - 1" },
+    { id: "lfs5", date: "Sáb 20 Jun", time: "09:00", home: "Los Pibes", away: "Real Quilmes", status: "Programado" },
+    { id: "lfs6", date: "Sáb 20 Jun", time: "10:30", home: "El Cruce FC", away: "Deportivo Varela", status: "Programado" },
+    { id: "lfs7", date: "Dom 21 Jun", time: "09:00", home: "Atlético Norte", away: "Dep. Rincón", status: "Programado" },
+    { id: "lfs8", date: "Dom 21 Jun", time: "10:30", home: "Los Amigos FC", away: "San Lorenzo B", status: "Programado" },
+  ],
+}
 
 // ---- Canchas (RF-06 a RF-13) ----
 export type FieldStatus = "disponible" | "ocupada" | "mantenimiento"
@@ -164,12 +213,13 @@ export type Coach = {
   specialty: string
   certified: boolean
   certification: string
+  role: "profesor" | "entrenador"
 }
 
 export const coaches: Coach[] = [
-  { id: "p1", name: "Andrés Rivas", specialty: "Arqueros", certified: true, certification: "ATFA Nivel 2" },
-  { id: "p2", name: "Valeria Soto", specialty: "Iniciación infantil", certified: true, certification: "ATFA Nivel 1" },
-  { id: "p3", name: "Marco Díaz", specialty: "Alto rendimiento", certified: false, certification: "Pendiente de validación" },
+  { id: "p1", name: "Andrés Rivas", specialty: "Arqueros", certified: true, certification: "ATFA Nivel 2", role: "entrenador" },
+  { id: "p2", name: "Valeria Soto", specialty: "Iniciación infantil", certified: true, certification: "ATFA Nivel 1", role: "profesor" },
+  { id: "p3", name: "Marco Díaz", specialty: "Alto rendimiento", certified: false, certification: "Pendiente de validación", role: "entrenador" },
 ]
 
 // ---- Clases y Entrenamientos (Gestión de Clases y Asistencia) ----
@@ -177,6 +227,7 @@ export type ActivityStatus = "programada" | "en-curso" | "finalizada"
 
 export type Activity = {
   id: string
+  date: string
   time: string
   endTime: string
   title: string
@@ -191,12 +242,72 @@ export type Activity = {
 }
 
 export const activities: Activity[] = [
-  { id: "a1", time: "10:00", endTime: "11:00", title: "Escuela de Arqueros", type: "Entrenamiento", coach: "Andrés Rivas", certified: true, field: "Cancha 5", enrolled: 8, capacity: 10, present: 8, status: "finalizada" },
-  { id: "a2", time: "12:00", endTime: "13:00", title: "Iniciación Infantil · Cat. 2012", type: "Clase", coach: "Valeria Soto", certified: true, field: "Cancha 2", enrolled: 12, capacity: 14, present: 11, status: "en-curso" },
-  { id: "a3", time: "16:00", endTime: "17:30", title: "Entrenamiento Alto Rendimiento", type: "Entrenamiento", coach: "Marco Díaz", certified: false, field: "Cancha 5", enrolled: 6, capacity: 8, present: 0, status: "programada" },
-  { id: "a4", time: "18:00", endTime: "19:00", title: "Clase Particular · Técnica", type: "Clase", coach: "Andrés Rivas", certified: true, field: "Cancha 2", enrolled: 1, capacity: 2, present: 0, status: "programada" },
-  { id: "a5", time: "19:00", endTime: "20:30", title: "Escuela Femenina", type: "Entrenamiento", coach: "Valeria Soto", certified: true, field: "Cancha 3", enrolled: 14, capacity: 16, present: 0, status: "programada" },
+  { id: "a1", date: "2026-06-20", time: "10:00", endTime: "11:00", title: "Escuela de Arqueros", type: "Entrenamiento", coach: "Andrés Rivas", certified: true, field: "Cancha 5", enrolled: 8, capacity: 10, present: 8, status: "finalizada" },
+  { id: "a2", date: "2026-06-20", time: "12:00", endTime: "13:00", title: "Iniciación Infantil · Cat. 2012", type: "Clase", coach: "Valeria Soto", certified: true, field: "Cancha 2", enrolled: 12, capacity: 14, present: 11, status: "en-curso" },
+  { id: "a3", date: "2026-06-20", time: "16:00", endTime: "17:30", title: "Entrenamiento Alto Rendimiento", type: "Entrenamiento", coach: "Marco Díaz", certified: false, field: "Cancha 5", enrolled: 6, capacity: 8, present: 0, status: "programada" },
+  { id: "a4", date: "2026-06-20", time: "18:00", endTime: "19:00", title: "Clase Particular · Técnica", type: "Clase", coach: "Andrés Rivas", certified: true, field: "Cancha 2", enrolled: 1, capacity: 2, present: 0, status: "programada" },
+  { id: "a5", date: "2026-06-20", time: "19:00", endTime: "20:30", title: "Escuela Femenina", type: "Entrenamiento", coach: "Valeria Soto", certified: true, field: "Cancha 3", enrolled: 14, capacity: 16, present: 0, status: "programada" },
 ]
+
+export type ActivityStudent = {
+  id: string
+  name: string
+  present: boolean
+}
+
+export const activityStudents: Record<string, ActivityStudent[]> = {
+  a1: [
+    { id: "s1", name: "Lucas Martínez", present: true },
+    { id: "s2", name: "Santiago Pérez", present: true },
+    { id: "s3", name: "Mateo González", present: true },
+    { id: "s4", name: "Facundo Rodríguez", present: true },
+    { id: "s5", name: "Tomás Díaz", present: true },
+    { id: "s6", name: "Gonzalo López", present: false },
+    { id: "s7", name: "Nicolás Fernández", present: true },
+    { id: "s8", name: "Ignacio García", present: true },
+  ],
+  a2: [
+    { id: "s9", name: "Valentina Torres", present: true },
+    { id: "s10", name: "Camila Sánchez", present: true },
+    { id: "s11", name: "Martina Ramírez", present: true },
+    { id: "s12", name: "Sofía Castro", present: false },
+    { id: "s13", name: "Juana Morales", present: true },
+    { id: "s14", name: "Emilia Ortega", present: true },
+    { id: "s15", name: "Isabella Ruiz", present: true },
+    { id: "s16", name: "Luciana Herrera", present: true },
+    { id: "s17", name: "Catalina Medina", present: true },
+    { id: "s18", name: "Florencia Ríos", present: false },
+    { id: "s19", name: "Victoria Aguirre", present: true },
+    { id: "s20", name: "Agustina Paz", present: true },
+  ],
+  a3: [
+    { id: "s21", name: "Bruno Silva", present: false },
+    { id: "s22", name: "Joaquín Vargas", present: false },
+    { id: "s23", name: "Thiago Rojas", present: false },
+    { id: "s24", name: "Benjamín Castillo", present: false },
+    { id: "s25", name: "Sebastián Flores", present: false },
+    { id: "s26", name: "Francisco Vega", present: false },
+  ],
+  a4: [
+    { id: "s27", name: "Pedro Mendoza", present: false },
+  ],
+  a5: [
+    { id: "s28", name: "Mía Guerrero", present: false },
+    { id: "s29", name: "Zoe Rivas", present: false },
+    { id: "s30", name: "Lola Campos", present: false },
+    { id: "s31", name: "Julia Navarro", present: false },
+    { id: "s32", name: "Renata Paredes", present: false },
+    { id: "s33", name: "Valeria Suárez", present: false },
+    { id: "s34", name: "Isidora Delgado", present: false },
+    { id: "s35", name: "Amanda Cortés", present: false },
+    { id: "s36", name: "Bianca Molina", present: false },
+    { id: "s37", name: "Antonella Campos", present: false },
+    { id: "s38", name: "Guillermina Farías", present: false },
+    { id: "s39", name: "Constanza Luna", present: false },
+    { id: "s40", name: "Magdalena Ríos", present: false },
+    { id: "s41", name: "Julieta Vega", present: false },
+  ],
+}
 
 export const activityStatusLabel: Record<ActivityStatus, string> = {
   programada: "Programada",

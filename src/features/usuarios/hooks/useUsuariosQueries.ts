@@ -4,9 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usuariosService } from "@/features/usuarios/services/usuarioService";
 import type { User } from "@/types";
 
-export function useUsuarios(page = 1, limit = 10) {
+export function useUsuarios() {
   return useQuery({
-    queryKey: ["usuarios", { page, limit }],
+    queryKey: ["usuarios"],
     queryFn: () => usuariosService.getAll(),
   });
 }
@@ -34,7 +34,7 @@ export function useUpdateUsuario() {
     mutationFn: ({ id, data }: { id: string; data: Partial<User> }) =>
       usuariosService.update(id, data),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: ["usuario"] });
+      // queryClient.invalidateQueries({ queryKey: ["usuarios"] });
       queryClient.invalidateQueries({ queryKey: ["usuario", id] });
     },
   });

@@ -106,20 +106,22 @@ export default function SignUpForm() {
       } else {
         await signUp.finalize({
           navigate: async ({ decorateUrl, session }) => {
-            createUserDb({
+            await createUserDb({
               data: {
-                clerkId: session.id,
+                clerkId: session.user?.id,
                 email: emailAddress,
                 nombre: name,
                 telefono: telefono,
                 direccion: direccion,
-                rol: "CLIENTE",
-                // edad: Number(edad),
+                rol: 1,
+               edad: Number(edad),
               }
             },
               {
                 onSuccess: () => {
+                  toast.success("Usuario registrado exitosamente")
                   router.push(decorateUrl("/"));
+                  
                 },
                 onError: () => toast.error("No se puedo registrar el usuario")
               })

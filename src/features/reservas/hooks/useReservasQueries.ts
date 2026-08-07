@@ -35,10 +35,10 @@ export function useReservasCancha(idCancha: string) {
   });
 }
 
-export function useUserReservas(userId: string, page = 1, limit = 10) {
+export function useUserReservas(userId: string) {
   return useQuery({
-    queryKey: ["reservas", "user", userId, { page, limit }],
-    queryFn: () => reservasService.getUserReservas(userId, page, limit),
+    queryKey: ["reservas", "user", userId],
+    queryFn: () => reservasService.getUserReservas(userId),
     enabled: !!userId,
   });
 }

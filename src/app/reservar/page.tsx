@@ -45,7 +45,7 @@ export default function ReservarPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border  bottom-0 left-0  w-full">
+      <footer className="border-t border-border  bottom-0 left-0 fixed w-full">
         <div className="mx-auto flex max-w-5xl items-center justify-center gap-6 px-4 py-6 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="size-4" aria-hidden="true" />

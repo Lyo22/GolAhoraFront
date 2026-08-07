@@ -10,22 +10,33 @@ import {
   Settings,
   CircleDot,
   LogOut,
+  LayoutGrid,
+  GraduationCap,
+  DollarSign,
+  Star,
 } from "lucide-react"
-import { useState } from "react"
-import { Button } from "../ui/button"
 
-const nav = [
-  { label: "Dashboard", icon: LayoutDashboard, active: true },
-  { label: "Reservations", icon: CalendarDays },
-  { label: "Fields", icon: MapPin },
-  { label: "Members", icon: Users },
-  { label: "Analytics", icon: BarChart3 },
+import { usePathname } from "next/navigation"
+import Link from "next/link"
+
+
+
+const nav: { id: any; label: string; icon: typeof CalendarDays }[] = [
+  { id: "reservas", label: "Grilla de Turnos", icon: CalendarDays },
+  { id: "canchas", label: "Canchas", icon: LayoutGrid },
+  { id: "actividades", label: "Clases y Entrenamientos", icon: GraduationCap },
+  { id: "usuarios", label: "Usuarios", icon: Users },
+  { id: "caja", label: "Caja y Cobros", icon: DollarSign },
+  { id: "torneos", label: "Torneos y Ligas", icon: Star },
 ]
 
-const secondary = [{ label: "Settings", icon: Settings }]
+const secondary = [{ id: "Configuracion", label: "Settings", icon: Settings }]
 
 export function Sidebar() {
-  const [current, setCurrent] = useState("Dashboard")
+
+
+  const pathname = usePathname();
+
 
   return (
     <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
@@ -44,22 +55,22 @@ export function Sidebar() {
         </p>
         {nav.map((item) => {
           const Icon = item.icon
-          const isActive = current === item.label
+          const splitUrl = pathname.split("dashboard/")[1];
+          const isActive = splitUrl == item.label;
           return (
-            <Button
-              
-              key={item.label}
-              onClick={() => setCurrent(item.label)}
+            <Link
+              href={item.id}
+              key={item.id}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                  ? "bg-sidebar-accent text-white"
+                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-white",
               )}
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon className={cn("h-4.5 w-4.5", isActive && "text-primary")} />
               {item.label}
-            </Button>
+            </Link>
           )
         })}
 
@@ -67,22 +78,24 @@ export function Sidebar() {
           System
         </p>
         {secondary.map((item) => {
+
           const Icon = item.icon
-          const isActive = current === item.label
+          const splitUrl = pathname.split("dashboard/")[1];
+          const isActive = splitUrl == item.label;
           return (
-            <button
-              key={item.label}
-              onClick={() => setCurrent(item.label)}
+            <Link
+              href={item.id}
+              key={item.id}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                  ? "bg-sidebar-accent text-white"
+                  : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-white",
               )}
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon className={cn("h-4.5 w-4.5", isActive && "text-primary")} />
               {item.label}
-            </button>
+            </Link>
           )
         })}
       </nav>

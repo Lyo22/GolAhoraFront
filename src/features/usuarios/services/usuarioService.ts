@@ -2,9 +2,9 @@ import { api, handleApiError } from "@/services/api";
 import type { User, PaginatedResponse } from "@/types";
 
 export const usuariosService = {
-  getAll: async (): Promise<PaginatedResponse<User>> => {
+  getAll: async (): Promise<User[]> => {
     try {
-      const response = await api.get<PaginatedResponse<User>>(
+      const response = await api.get<User[]>(
         `/usuario`
       );
       return response.data!;

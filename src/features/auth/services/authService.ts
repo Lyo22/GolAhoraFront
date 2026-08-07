@@ -1,5 +1,5 @@
 import { api, handleApiError } from "@/services/api";
-import type { AuthResponse, LoginCredentials, RegisterCredentials, AuthUser } from "@/types";
+import type { AuthResponse, LoginCredentials, RegisterCredentials, AuthUser, ApiResponse } from "@/types";
 
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {

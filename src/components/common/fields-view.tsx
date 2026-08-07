@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useCallback, useRef } from "react"
+import { useState, useMemo, useCallback, useRef, type ChangeEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,8 +26,9 @@ import {
   useCanchas,
   useUpdateCancha,
   useCreateCancha,
+  useTipoCanchas,
 } from "@/features/canchas/hooks/useCanchasQueries"
-import type { Cancha } from "@/types"
+import type { Cancha, TipoCancha } from "@/types"
 import { useCanchasStore } from "@/store/canchas-store"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -35,6 +36,7 @@ import { z } from "zod"
 import { toast } from "sonner"
 import { useCancelReserva, useReserva, useReservaCancha, useReservasCancha, useUpdateReserva } from "@/features/reservas/hooks/useReservasQueries"
 import { useRouter } from "next/navigation"
+import { id } from "zod/v4/locales"
 
 const STATUS_MAP: Record<number, { label: string; dot: string; badge: string; ring: string }> = {
   1: {
@@ -71,9 +73,7 @@ const STATUS_FILTERS = [
 const createCanchaSchema = z.object({
   numero: z.number().min(1, "Número requerido"),
   tipoCanchaNombre: z.string().min(1, "Nombre del tipo requerido"),
-  tipoCanchaSuperficie: z.string().min(1, "Superficie requerida"),
-  tipoCanchaCapacidad: z.number().min(1, "Capacidad mínima 1"),
-  tipoCanchaPrecio: z.number().min(0, "Precio no puede ser negativo"),
+
 })
 
 type CreateCanchaForm = z.infer<typeof createCanchaSchema>
@@ -382,7 +382,7 @@ export function FieldsView() {
                 </div>
                 <div>
                   <span className="text-muted-foreground">Superficie:</span>{" "}
-                  <span className="font-medium text-foreground">{viewTarget.tipoCancha.superficie}</span>
+                  <span className="font-medium text-foreground">{viewTarget.tipoCancha.superficie == 2 ? "Césped natural" : "Sintético"}</span>
                 </div>
               </div>
             </div>
@@ -453,7 +453,7 @@ function FieldCard({
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-2 border-y border-border py-3 text-center">
-        <Spec icon={Layers} label="Superficie" value={field.tipoCancha.superficie} />
+        <Spec icon={Layers} label="Superficie" value={`${field.tipoCancha.superficie == 2 ? "Césped natural" : "Sintético"}`} />
         <Spec icon={Users} label="Capacidad" value={`${field.tipoCancha.capacidad}`} />
         <Spec icon={DollarSign} label="Precio/h" value={`$${field.tipoCancha.precioBaseHora}`} />
       </div>
@@ -648,27 +648,32 @@ function CreateCanchaSheet({
     resolver: zodResolver(createCanchaSchema),
     defaultValues: {
       tipoCanchaNombre: "",
-      tipoCanchaSuperficie: "",
+   
     },
   })
 
+  const {data: tipoCancha, isLoading } = useTipoCanchas()
+  const [selectTipoCancha, setSelectTipoCancha] = useState<TipoCancha | null>( {
+    id: "",
+    nombre: "",
+    superficie: 0,
+    capacidad: 0,
+    duracionMax: 120,
+    precioBaseHora: 0,
+  });
+
+
   const onFormSubmit = (data: CreateCanchaForm) => {
     onSubmit({
-      numero: data.numero,
+      numero: Number(data.numero),
       estado: 1,
-      tipoCancha: {
-        nombre: data.tipoCanchaNombre,
-        superficie: data.tipoCanchaSuperficie,
-        capacidad: data.tipoCanchaCapacidad,
-        precioBaseHora: data.tipoCanchaPrecio,
-        image: "",
-      },
+      tipoCanchaId: data.tipoCanchaNombre,
     })
     reset()
     onClose()
   }
-
-  const close = () => { reset(); onClose() }
+const tipoRegister = register("tipoCanchaNombre");
+  const close = () => { reset(); onClose(); setSelectTipoCancha({ id: "", nombre: "", superficie: 0, capacidad: 0, duracionMax: 120, precioBaseHora: 0 }) }
 
   return (
     <Sheet
@@ -707,56 +712,69 @@ function CreateCanchaSheet({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="tipo">Tipo de cancha</Label>
-          <Input
+          <select
             id="tipo"
-            placeholder="Ej: Fútbol 5, Fútbol 7..."
-            {...register("tipoCanchaNombre")}
-          />
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          {...tipoRegister}
+            onChange={(e) => {
+              console.log("Selected tipoCancha ID:", e.target.value);
+              tipoRegister.onChange(e); // Actualiza React Hook Form
+              setSelectTipoCancha(e.target.value ? tipoCancha?.find((tipo) => tipo.id === e.target.value) ?? null : null); 
+            }}
+          >
+            {
+          isLoading ? (
+              <option>Cargando tipos...</option>
+            ) : (
+              tipoCancha?.map((tipo) => (
+                <option key={tipo.id} value={tipo.id} >
+                  {tipo.nombre}
+                </option>
+              ))
+            )
+            }
+          </select>
           {errors.tipoCanchaNombre && (
             <p className="text-xs text-destructive">{errors.tipoCanchaNombre.message}</p>
           )}
         </div>
-
-        <div className="flex flex-col gap-2">
+     
+            <div className="flex flex-col gap-2">
           <Label htmlFor="superficie">Superficie</Label>
           <Input
-            id="superficie"
-            placeholder="Ej: Sintético, Césped natural..."
-            {...register("tipoCanchaSuperficie")}
-          />
-          {errors.tipoCanchaSuperficie && (
-            <p className="text-xs text-destructive">{errors.tipoCanchaSuperficie.message}</p>
-          )}
+                    disabled
+                      id="superficie"
+                      type="text"
+                     value={selectTipoCancha?.superficie != 0 ? selectTipoCancha?.superficie == 2 ? "Césped natural" : "Sintético" : "" }
+                    />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="capacidad">Capacidad</Label>
             <Input
+            disabled
               id="capacidad"
               type="number"
-              placeholder="Ej: 10, 14, 22..."
-              {...register("tipoCanchaCapacidad", { valueAsNumber: true })}
+              value={selectTipoCancha?.capacidad != 0 ? selectTipoCancha?.capacidad : ""}
             />
-            {errors.tipoCanchaCapacidad && (
-              <p className="text-xs text-destructive">{errors.tipoCanchaCapacidad.message}</p>
-            )}
+      
           </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="precio">Precio por hora ($)</Label>
             <Input
+              disabled
               id="precio"
               type="number"
-              step="0.01"
-              placeholder="Ej: 15000"
-              {...register("tipoCanchaPrecio", { valueAsNumber: true })}
+                value={selectTipoCancha?.precioBaseHora != 0 ? selectTipoCancha?.precioBaseHora : ""}
+            
             />
-            {errors.tipoCanchaPrecio && (
-              <p className="text-xs text-destructive">{errors.tipoCanchaPrecio.message}</p>
-            )}
+          
           </div>
         </div>
+      
+       
       </form>
     </Sheet>
   )
